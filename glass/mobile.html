@@ -1430,7 +1430,7 @@ body.bm-maps .leaflet-control-scale { background: rgba(60,58,56,0.72) !important
 
       <!-- 5. COMUNI INDAGATI -->
       <div class="layer-section">
-        <div class="layer-row" id="row-comuni" onclick="toggleExpand('comuni')">
+        <div class="layer-row off" id="row-comuni" onclick="toggleExpand('comuni')">
           <div class="lr-icon"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="10" height="10" fill="#0ea5e9" fill-opacity="0.3" stroke="#0ea5e9" stroke-width="1.5"/></svg></div>
           <span class="lr-name" data-i18n="layer_comuni">Comuni Indagati</span>
           <span class="lr-count">70</span>
@@ -1438,7 +1438,7 @@ body.bm-maps .leaflet-control-scale { background: rgba(60,58,56,0.72) !important
         </div>
         <div class="layer-expand" id="exp-comuni">
           <div class="expand-desc" data-i18n="desc_comuni">Comuni compresi nell'area di indagine della Terra dei Fuochi e zone limitrofe.</div>
-          <div class="layer-toggle-row" onclick="toggleLayerVisibility('comuni')"><span class="layer-toggle-label" data-i18n="toggle_show">Mostra sulla mappa</span><div class="layer-toggle-box checked" id="tick-comuni"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="layer-toggle-row" onclick="toggleLayerVisibility('comuni')"><span class="layer-toggle-label" data-i18n="toggle_show">Mostra sulla mappa</span><div class="layer-toggle-box" id="tick-comuni"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
         </div>
       </div>
 
@@ -1889,7 +1889,7 @@ beniLg.addTo(map);
 
 // ── RENDER COMUNI INDAGATI ──
 const comuniLg=L.layerGroup();
-let comuniOn=true;
+let comuniOn=false; // off by default: users switch it on from the panel
 COMUNI.forEach(c=>{
   L.polygon(c.rings,{color:'#0ea5e9',weight:1.5,fillColor:'#0ea5e9',fillOpacity:0.15})
     .bindPopup(()=>comuniPopupHTML(c))
@@ -1897,7 +1897,7 @@ COMUNI.forEach(c=>{
     .on('mouseout',sbHoverClear)
     .addTo(comuniLg);
 });
-comuniLg.addTo(map);
+// comuniLg starts hidden (comuniOn=false)
 
 // ── RENDER PARTICELLE CLASSIFICATE ──
 const partLg=L.layerGroup();
@@ -2479,6 +2479,7 @@ function resetAll() {
   a25Hidden.clear(); document.querySelectorAll('.sub-row[data-a25]').forEach(r=>r.classList.remove('off')); refreshA25();
   ['conf','parc','a25','agr25','classed'].forEach(id=>{ document.getElementById('row-'+id).classList.remove('off'); document.getElementById('tick-'+id).classList.add('checked'); });
   if (glMap) Object.values(GL_LAYER_IDS).flat().forEach(lid=>{ if(glMap.getLayer(lid)) glMap.setLayoutProperty(lid,'visibility','visible'); });
+  if (comuniOn) toggleLayerVisibility('comuni'); // keep Comuni Indagati off by default after reset
   applyFilters();
 }
 
